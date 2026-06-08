@@ -29,13 +29,14 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.tailscale.ipn.App
 import com.tailscale.ipn.R
@@ -56,6 +57,8 @@ fun SplitTunnelAppPickerView(
   val mdmExcludedPackages by model.mdmExcludedPackages.collectAsState()
   val showHeaderMenu by model.showHeaderMenu.collectAsState()
   val showSwitchDialog by model.showSwitchDialog.collectAsState()
+  val appIconSize = 40.dp
+  val appIconSizePx = with(LocalDensity.current) { appIconSize.roundToPx() }
 
   if (showSwitchDialog) {
     SwitchAlertDialog(
@@ -136,14 +139,14 @@ fun SplitTunnelAppPickerView(
             ListItem(
                 headlineContent = { Text(app.name, fontWeight = FontWeight.SemiBold) },
                 leadingContent = {
+                  val appIcon =
+                      remember(app.packageName, appIconSizePx) {
+                        model.installedAppsManager.iconForPackage(app.packageName, appIconSizePx)
+                      }
                   Image(
-                      bitmap =
-                          model.installedAppsManager.packageManager
-                              .getApplicationIcon(app.packageName)
-                              .toBitmap()
-                              .asImageBitmap(),
+                      bitmap = appIcon.asImageBitmap(),
                       contentDescription = null,
-                      modifier = Modifier.width(40.dp).height(40.dp),
+                      modifier = Modifier.width(appIconSize).height(appIconSize),
                   )
                 },
                 supportingContent = {
